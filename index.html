@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holland Career Quiz - BKstar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scale-in {
+            animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body
+    class="text-slate-800 selection:bg-brand-100 selection:text-brand-900 overflow-x-hidden min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-5xl mx-auto">
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-panel p-10 md:p-16 rounded-3xl max-w-3xl mx-auto text-center fade-in">
+            <div
+                class="w-20 h-20 bg-brand-100 text-brand-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <!-- Compass Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                </svg>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-6 tracking-tight">Trắc nghiệm Nghề nghiệp
+                Holland</h1>
+            <p class="text-lg text-slate-600 mb-8 leading-relaxed max-w-xl mx-auto">
+                Được phát triển bởi <span class="font-semibold text-brand-700">BKstar Study Abroad</span>. Bài trắc
+                nghiệm 42 câu giúp bạn xác định nhóm tính cách và các khối ngành, tổ hợp thi phù hợp nhất với bản thân,
+                nâng cao cơ hội thành công trong tương lai.
+            </p>
+            <button onclick="startQuiz()"
+                class="bg-brand-600 hover:bg-brand-700 text-white px-8 py-4 rounded-full font-semibold text-lg transition-all transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 mx-auto">
+                Bắt đầu trắc nghiệm
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                </svg>
+            </button>
+            <div class="mt-8 text-sm text-slate-400">Thời gian dự kiến: 5 phút</div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="w-full max-w-3xl mx-auto fade-in hidden">
+            <!-- Header -->
+            <div class="mb-8 flex justify-between items-center text-brand-700 font-bold text-xl tracking-tight">
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                    </svg>
+                    BKstar Quiz
+                </div>
+                <div id="question-counter"
+                    class="text-sm font-medium text-slate-500 bg-white px-4 py-1.5 rounded-full shadow-sm">
+                    1 / 42
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="w-full bg-slate-200 h-2 rounded-full mb-12 overflow-hidden shadow-inner">
+                <div id="progress-fill" class="bg-brand-500 h-full rounded-full transition-all duration-500 ease-out"
+                    style="width: 0%;"></div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="glass-panel p-8 md:p-12 rounded-3xl mb-8 min-h-[300px] flex flex-col justify-center relative">
+                <h2 id="question-text"
+                    class="text-2xl md:text-3xl font-semibold text-slate-800 leading-snug mb-10 text-center scale-in">
+                    "Question text"
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3" id="likert-container">
+                    <!-- Buttons will be manipulated by JS -->
+                    <button id="btn-ans-1" onclick="handleAnswer(1)"
+                        class="py-4 px-2 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 border-slate-100 bg-white hover:border-brand-300 hover:bg-slate-50 text-slate-600 hover:shadow-sm">
+                        <div id="icon-ans-1"
+                            class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-500">
+                            1</div>
+                        <span class="text-xs font-medium text-center">Không thích</span>
+                    </button>
+                    <button id="btn-ans-2" onclick="handleAnswer(2)"
+                        class="py-4 px-2 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 border-slate-100 bg-white hover:border-brand-300 hover:bg-slate-50 text-slate-600 hover:shadow-sm">
+                        <div id="icon-ans-2"
+                            class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-500">
+                            2</div>
+                        <span class="text-xs font-medium text-center">Hơi không thích</span>
+                    </button>
+                    <button id="btn-ans-3" onclick="handleAnswer(3)"
+                        class="py-4 px-2 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 border-slate-100 bg-white hover:border-brand-300 hover:bg-slate-50 text-slate-600 hover:shadow-sm">
+                        <div id="icon-ans-3"
+                            class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-500">
+                            3</div>
+                        <span class="text-xs font-medium text-center">Bình thường</span>
+                    </button>
+                    <button id="btn-ans-4" onclick="handleAnswer(4)"
+                        class="py-4 px-2 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 border-slate-100 bg-white hover:border-brand-300 hover:bg-slate-50 text-slate-600 hover:shadow-sm">
+                        <div id="icon-ans-4"
+                            class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-500">
+                            4</div>
+                        <span class="text-xs font-medium text-center">Thích</span>
+                    </button>
+                    <button id="btn-ans-5" onclick="handleAnswer(5)"
+                        class="py-4 px-2 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 border-slate-100 bg-white hover:border-brand-300 hover:bg-slate-50 text-slate-600 hover:shadow-sm">
+                        <div id="icon-ans-5"
+                            class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-500">
+                            5</div>
+                        <span class="text-xs font-medium text-center">Rất thích</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Controls -->
+            <div class="flex justify-between items-center px-4">
+                <button id="btn-back" onclick="goBack()"
+                    class="text-slate-500 font-medium transition-colors hover:text-brand-600">
+                    &larr; Quay lại
+                </button>
+                <p class="text-xs text-slate-400">Hãy chọn đáp án trung thực nhất với cảm xúc của bạn</p>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="w-full max-w-5xl mx-auto py-8 fade-in hidden">
+            <div class="text-center mb-10">
+                <div
+                    class="inline-block bg-brand-100 text-brand-700 px-4 py-1.5 rounded-full text-sm font-semibold mb-4 tracking-wider uppercase">
+                    Kết Quả Trắc Nghiệm
+                </div>
+                <h1 class="text-4xl font-bold text-slate-900 mb-2">Hồ Sơ Nghề Nghiệp Của Bạn</h1>
+                <p class="text-slate-500">Dựa trên bài đánh giá Holland, BKstar đã phân tích nhóm tính cách nổi trội của
+                    bạn.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+                <!-- Radar Chart Panel -->
+                <div
+                    class="glass-panel p-6 rounded-3xl flex flex-col items-center justify-center relative min-h-[450px]">
+                    <h3 class="text-lg font-semibold text-slate-700 mb-4">Biểu Đồ Đa Giác Holland</h3>
+                    <div class="w-full h-[350px]">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recommendation Panel -->
+                <div class="flex flex-col gap-6">
+                    <div
+                        class="bg-gradient-to-br from-brand-600 to-brand-800 p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 opacity-10">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-medium text-brand-100 mb-1">Nhóm nổi trội nhất:</h2>
+                        <div class="text-5xl font-black mb-4 flex items-baseline gap-2">
+                            <span id="res-topType">R</span>
+                            <span id="res-topName" class="text-2xl font-semibold opacity-90">- Thực tế</span>
+                        </div>
+                        <p id="res-trait" class="text-brand-50 text-lg leading-relaxed mb-6">
+                            ...
+                        </p>
+
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                            <div class="mb-4">
+                                <div
+                                    class="text-brand-200 text-xs uppercase tracking-wider font-semibold mb-1 flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                        <polyline points="22 4 12 14.01 9 11.01" />
+                                    </svg>
+                                    <span id="res-match-label">Gợi ý ngành nghề</span>
+                                </div>
+                                <div id="res-fields" class="grid grid-cols-1 gap-2 mt-1"><!-- Injected by JS --></div>
+                            </div>
+                            <div class="w-full h-px bg-white/20 my-3"></div>
+                            <div>
+                                <div
+                                    class="text-brand-200 text-xs uppercase tracking-wider font-semibold mb-1 flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                        <polyline points="22 4 12 14.01 9 11.01" />
+                                    </svg>
+                                    Tổ hợp môn thi định hướng
+                                </div>
+                                <div id="res-exams"
+                                    class="inline-block bg-white text-brand-800 font-bold px-3 py-1 rounded-lg mt-1 shadow-sm">
+                                    Khối: ...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Advice -->
+                    <div class="glass-panel p-6 rounded-3xl flex items-start gap-4">
+                        <div class="bg-brand-100 p-3 rounded-xl text-brand-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-800 mb-1">Lời khuyên từ BKstar</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-2">
+                                Kết quả trên phản ánh thiên hướng tự nhiên của bạn. Để có quyết định chọn trường và chọn
+                                ngành tối ưu nhất khi du học, hãy liên hệ với chuyên viên tư vấn của BKstar để được đánh
+                                giá hồ sơ chuyên sâu.
+                            </p>
+                            <p class="text-sm text-slate-800 font-semibold">
+                                Liên hệ ngay với chuyên viên BKstar để được lên lộ trình du học chi tiết cho nhóm tính
+                                cách của bạn!
+                            </p>
+                        </div>
+                    </div>
+
+                    <button onclick="resetQuiz()"
+                        class="text-center text-brand-600 font-medium hover:text-brand-800 transition-colors py-2">
+                        Làm lại trắc nghiệm
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Configuration
+        const MAPPING = {
+            R: { name: 'Thực tế (Realistic)', fields: ['Kỹ thuật Robot', 'Công nghệ Ô tô', 'Kỹ thuật cơ khí', 'Điện tử viễn thông'], exams: 'A, A1', trait: 'Người thực thi, thích làm việc với máy móc, công cụ và hoạt động thể chất.' },
+            I: { name: 'Nghiên cứu (Investigative)', fields: ['Khoa học máy tính', 'Y sinh', 'Công nghệ sinh học', 'Khoa học dữ liệu'], exams: 'A, B', trait: 'Người tư duy, thích phân tích, tìm hiểu và giải quyết vấn đề khoa học.' },
+            A: { name: 'Nghệ thuật (Artistic)', fields: ['Thiết kế đồ họa', 'Kiến trúc', 'Truyền thông đa phương tiện', 'Nghệ thuật biểu diễn'], exams: 'D, V, H', trait: 'Người sáng tạo, thích tự do biểu đạt, thiết kế và nghệ thuật.' },
+            S: { name: 'Xã hội (Social)', fields: ['Tâm lý học', 'Giáo dục', 'Quản trị nhân sự', 'Quan hệ công chúng'], exams: 'D, C', trait: 'Người hỗ trợ, thích giúp đỡ, giảng dạy và giao tiếp với mọi người.' },
+            E: { name: 'Khởi nghiệp (Enterprising)', fields: ['Quản trị kinh doanh', 'Marketing', 'Tài chính - Ngân hàng', 'Bất động sản'], exams: 'A1, D', trait: 'Người thuyết phục, thích lãnh đạo, kinh doanh và cạnh tranh.' },
+            C: { name: 'Tổ chức (Conventional)', fields: ['Kế toán', 'Logistics', 'Quản trị chuỗi cung ứng', 'Hành chính văn phòng'], exams: 'A, D', trait: 'Người tổ chức, thích làm việc với dữ liệu, có quy tắc và chi tiết.' }
+        };
+
+        const HYBRID_CODES = {
+            'I-R-C': { fields: ['Kỹ thuật Robot', 'AI', 'Khoa học vật liệu (STEM mạnh)'], exams: 'A, A1' },
+            'I-C-E': { fields: ['Data Analytics', 'Business Analytics (Kinh tế & Tech)'], exams: 'A, A1, D' },
+            'E-C-R': { fields: ['Logistics & Supply Chain Management'], exams: 'A, A1, D' },
+            'I-C-S': { fields: ['Tài chính định lượng (Quant Finance)', 'Actuary'], exams: 'A (Giỏi Toán)' },
+            'A-S-I': { fields: ['UX/UI Design', 'Digital Product Design (Sáng tạo & STEM)'], exams: 'D, A1' },
+            'S-E-I': { fields: ['Social Work', 'Quản lý Y tế', 'Tâm lý tổ chức'], exams: 'D, C' },
+            'R-I-E': { fields: ['Nông nghiệp & Môi trường', 'Công nghệ thực phẩm'], exams: 'A, B' },
+            'E-S-I': { fields: ['Luật quốc tế', 'Chính sách công', 'MBA'], exams: 'D, C' },
+            'R-I-C': { fields: ['Cyber Security', 'Kỹ thuật mạng', 'Xây dựng dân dụng'], exams: 'A, A1' }
+        };
+
+        const RAW_QUESTIONS = [
+            // R
+            { id: 1, text: 'Bạn thích lắp ráp, sửa chữa máy móc hoặc thiết bị điện tử?', type: 'R' },
+            { id: 2, text: 'Bạn thích làm việc ngoài trời, tiếp xúc với thiên nhiên hoặc động vật?', type: 'R' },
+            { id: 3, text: 'Bạn thích sử dụng các dụng cụ, công cụ cầm tay để chế tạo đồ vật?', type: 'R' },
+            { id: 4, text: 'Bạn có hứng thú với việc điều khiển xe cộ hoặc vận hành thiết bị?', type: 'R' },
+            { id: 5, text: 'Bạn thích các hoạt động vận động thể dục thể thao, đòi hỏi sức lực?', type: 'R' },
+            { id: 6, text: 'Bạn tỉ mỉ và thích hoàn thiện các công việc thủ công, DIY?', type: 'R' },
+            { id: 7, text: 'Bạn thích giải quyết các vấn đề liên quan đến vật lý, cơ học thực tế?', type: 'R' },
+            // I
+            { id: 8, text: 'Bạn thích đọc sách khoa học, tìm hiểu cách mọi thứ hoạt động?', type: 'I' },
+            { id: 9, text: 'Bạn thích giải các bài toán, làm thí nghiệm hoặc phân tích dữ liệu?', type: 'I' },
+            { id: 10, text: 'Bạn có thói quen quan sát, đặt câu hỏi và tìm kiếm nguyên nhân logic?', type: 'I' },
+            { id: 11, text: 'Bạn thích tìm tòi các công nghệ mới, phần mềm hoặc lập trình máy tính?', type: 'I' },
+            { id: 12, text: 'Bạn thích làm việc độc lập để nghiên cứu một vấn đề chuyên sâu?', type: 'I' },
+            { id: 13, text: 'Bạn có khả năng suy luận logic và xâu chuỗi các sự kiện với nhau?', type: 'I' },
+            { id: 14, text: 'Bạn thích khám phá về vũ trụ, y học hoặc các hiện tượng tự nhiên?', type: 'I' },
+            // A
+            { id: 15, text: 'Bạn thích vẽ tranh, thiết kế đồ họa hoặc trang trí không gian sống?', type: 'A' },
+            { id: 16, text: 'Bạn có đam mê với việc sáng tác nhạc, chơi nhạc cụ hoặc ca hát?', type: 'A' },
+            { id: 17, text: 'Bạn thích viết lách, làm thơ, viết blog hoặc sáng tác truyện?', type: 'A' },
+            { id: 18, text: 'Bạn đánh giá cao cái đẹp và có gu thẩm mỹ nghệ thuật độc đáo?', type: 'A' },
+            { id: 19, text: 'Bạn thích xem các buổi biểu diễn nghệ thuật, triển lãm hoặc kịch nói?', type: 'A' },
+            { id: 20, text: 'Bạn thích thể hiện bản thân qua phong cách ăn mặc, nhiếp ảnh, quay phim?', type: 'A' },
+            { id: 21, text: 'Bạn thích làm việc trong môi trường tự do, sáng tạo, không gò bó?', type: 'A' },
+            // S
+            { id: 22, text: 'Bạn thích tư vấn, lắng nghe và giúp đỡ người khác vượt qua khó khăn?', type: 'S' },
+            { id: 23, text: 'Bạn muốn trở thành tình nguyện viên hoặc tham gia các dự án cộng đồng?', type: 'S' },
+            { id: 24, text: 'Bạn có khả năng đồng cảm tốt với cảm xúc của những người xung quanh?', type: 'S' },
+            { id: 25, text: 'Bạn thích hướng dẫn, giảng dạy hoặc truyền đạt kiến thức cho người khác?', type: 'S' },
+            { id: 26, text: 'Bạn cảm thấy vui vẻ khi làm việc trong môi trường đề cao tính nhân văn?', type: 'S' },
+            { id: 27, text: 'Bạn có kỹ năng giải quyết xung đột và kết nối mọi người lại với nhau?', type: 'S' },
+            { id: 28, text: 'Bạn coi trọng việc chăm sóc sức khỏe, hoặc hỗ trợ tâm lý cho người khác?', type: 'S' },
+            // E
+            { id: 29, text: 'Bạn thích làm trưởng nhóm, tổ chức và điều hành các hoạt động tập thể?', type: 'E' },
+            { id: 30, text: 'Bạn có kỹ năng thuyết phục, đàm phán và gây ảnh hưởng lên người khác?', type: 'E' },
+            { id: 31, text: 'Bạn thích đề xuất và thực hiện các ý tưởng kinh doanh có khả năng sinh lời?', type: 'E' },
+            { id: 32, text: 'Bạn sẵn sàng chấp nhận thử thách rủi ro để đạt được mục tiêu tham vọng?', type: 'E' },
+            { id: 33, text: 'Bạn thích tranh biện và thể hiện sự tự tin của mình trước đám đông?', type: 'E' },
+            { id: 34, text: 'Bạn luôn đặt ra các mục tiêu vươn lên và cạnh tranh để đạt thành tích cao?', type: 'E' },
+            { id: 35, text: 'Bạn quan tâm đến các sự kiện chính trị, kinh tế hoặc xu hướng thị trường?', type: 'E' },
+            // C
+            { id: 36, text: 'Bạn thích làm việc với các khối dữ liệu lớn, con số hoặc bảng tính Excel?', type: 'C' },
+            { id: 37, text: 'Bạn là người ngăn nắp, lưu trữ hồ sơ và tài liệu một cách khoa học?', type: 'C' },
+            { id: 38, text: 'Bạn thích tuân thủ các quy tắc, quy trình và hướng dẫn một cách chi tiết?', type: 'C' },
+            { id: 39, text: 'Bạn rât chú ý đến tiểu tiết và hiếm khi mắc lỗi chính tả hay sai sót số liệu?', type: 'C' },
+            { id: 40, text: 'Bạn cảm thấy hiệu quả nhất khi công việc có tính chuẩn mực và ổn định?', type: 'C' },
+            { id: 41, text: 'Bạn có khả năng lập kế hoạch dự toán chi phí, hoặc quản lý tài chính tốt?', type: 'C' },
+            { id: 42, text: 'Bạn thích sử dụng các phần mềm văn phòng, công cụ phân nhóm để làm việc?', type: 'C' }
+        ];
+
+        let QUESTIONS = [];
+        let currentQ = 0;
+        let answers = {};
+        let chartInstance = null;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const progressFill = document.getElementById('progress-fill');
+        const questionCounter = document.getElementById('question-counter');
+        const questionText = document.getElementById('question-text');
+        const btnBack = document.getElementById('btn-back');
+
+        function initData() {
+            QUESTIONS = [...RAW_QUESTIONS].sort(() => Math.random() - 0.5);
+            answers = {};
+            currentQ = 0;
+        }
+
+        function startQuiz() {
+            initData();
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = QUESTIONS[currentQ];
+
+            // Progress
+            progressFill.style.width = `${((currentQ) / QUESTIONS.length) * 100}%`;
+            questionCounter.textContent = `${currentQ + 1} / ${QUESTIONS.length}`;
+
+            // Text Animation
+            questionText.textContent = `"${q.text}"`;
+            questionText.classList.remove('scale-in');
+            void questionText.offsetWidth; // Trigger reflow
+            questionText.classList.add('scale-in');
+
+            // Render 5 Buttons state
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`btn-ans-${i}`);
+                const iconContainer = document.getElementById(`icon-ans-${i}`);
+                const isSelected = answers[q.id]?.val === i;
+
+                if (isSelected) {
+                    btn.className = 'py-4 px-2 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 border-brand-500 bg-brand-50 text-brand-700 scale-105 shadow-md';
+                    iconContainer.className = 'w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm bg-brand-500 text-white';
+                } else {
+                    btn.className = 'py-4 px-2 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2 border-slate-100 bg-white hover:border-brand-300 hover:bg-slate-50 text-slate-600 hover:shadow-sm cursor-pointer';
+                    iconContainer.className = 'w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-500';
+                }
+            }
+
+            // Back button state
+            if (currentQ === 0) {
+                btnBack.classList.add('opacity-50', 'cursor-not-allowed');
+                btnBack.disabled = true;
+            } else {
+                btnBack.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnBack.disabled = false;
+            }
+        }
+
+        function handleAnswer(val) {
+            const q = QUESTIONS[currentQ];
+            answers[q.id] = { type: q.type, val: val };
+            renderQuestion(); // visually update the selected answer immediately
+
+            setTimeout(() => {
+                if (currentQ < QUESTIONS.length - 1) {
+                    currentQ++;
+                    renderQuestion();
+                } else {
+                    // Quiz finished
+                    progressFill.style.width = '100%';
+                    setTimeout(() => {
+                        showResult();
+                    }, 400);
+                }
+            }, 300);
+        }
+
+        function goBack() {
+            if (currentQ > 0) {
+                currentQ--;
+                renderQuestion();
+            }
+        }
+
+        function resetQuiz() {
+            initData();
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('fade-in');
+
+            // Calculate scores
+            const scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+            Object.values(answers).forEach(ans => {
+                scores[ans.type] += ans.val;
+            });
+
+            // Find top 3 types
+            const sortedTypes = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            const top1 = sortedTypes[0][0];
+            const top2 = sortedTypes[1][0];
+            const top3 = sortedTypes[2][0];
+            const hybridCode = `${top1}-${top2}-${top3}`;
+
+            const topInfo = MAPPING[top1];
+
+            // Determine display data: hybrid match or fallback
+            let displayFields, displayExams, matchLabel;
+            if (HYBRID_CODES[hybridCode]) {
+                displayFields = HYBRID_CODES[hybridCode].fields;
+                displayExams = HYBRID_CODES[hybridCode].exams;
+                matchLabel = `Tổ hợp chuyên sâu (${hybridCode})`;
+            } else {
+                displayFields = topInfo.fields;
+                displayExams = topInfo.exams;
+                matchLabel = `Gợi ý ngành nghề (Nhóm ${top1})`;
+            }
+
+            // Render main info
+            document.getElementById('res-topType').textContent = top1;
+            document.getElementById('res-topName').textContent = `- ${topInfo.name.split(' (')[0]}`;
+            document.getElementById('res-trait').textContent = topInfo.trait;
+            document.getElementById('res-match-label').textContent = matchLabel;
+
+            // Render career pills
+            const fieldsContainer = document.getElementById('res-fields');
+            fieldsContainer.innerHTML = '';
+            displayFields.forEach(field => {
+                const pill = document.createElement('div');
+                pill.className = 'flex items-center gap-2 bg-white/20 text-white text-sm font-medium px-3 py-2 rounded-xl';
+                pill.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> ${field}`;
+                fieldsContainer.appendChild(pill);
+            });
+
+            document.getElementById('res-exams').textContent = `Khối: ${displayExams}`;
+
+            // Render Radar Chart using Chart.js
+            const ctx = document.getElementById('radarChart').getContext('2d');
+
+            if (chartInstance) {
+                chartInstance.destroy(); // Clear previous instance
+            }
+
+            const labels = ["Thực tế (R)", "Nghiên cứu (I)", "Nghệ thuật (A)", "Xã hội (S)", "Khởi nghiệp (E)", "Tổ chức (C)"];
+            const dataPoints = [scores.R, scores.I, scores.A, scores.S, scores.E, scores.C];
+
+            chartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Điểm số',
+                        data: dataPoints,
+                        backgroundColor: 'rgba(14, 165, 233, 0.2)',
+                        borderColor: '#0ea5e9',
+                        pointBackgroundColor: '#0ea5e9',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#0ea5e9',
+                        borderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    },
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(148, 163, 184, 0.2)' },
+                            grid: { color: 'rgba(148, 163, 184, 0.2)' },
+                            pointLabels: {
+                                color: '#475569',
+                                font: { size: 12, weight: 600, family: "'Inter', sans-serif" }
+                            },
+                            ticks: {
+                                display: false,
+                                min: 0,
+                                max: 35,
+                                stepSize: 7
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#0f172a',
+                            bodyColor: '#0ea5e9',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 10,
+                            bodyFont: { weight: 'bold', family: "'Inter', sans-serif" },
+                            titleFont: { family: "'Inter', sans-serif" },
+                            displayColors: false
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
